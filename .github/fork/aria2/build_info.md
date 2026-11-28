@@ -42,3 +42,10 @@ System: Linux 6.17.0-1010-azure #10~24.04.1-Ubuntu SMP Fri Mar  6 22:00:57 UTC 2
 Report bugs to https://github.com/aria2/aria2/issues
 Visit https://aria2.github.io/
 ```
+
+## Dynamic build (DroidDeck without proot)
+
+`aria2c.dyn` and `aria2-lib/` (libaria2, libcares) come from Ubuntu's packages, unchanged:
+`aria2` and `libaria2-0` 1.37.0+debian-4 and `libcares2` 1.34.9-1 for arm64 from
+https://ports.ubuntu.com/pool/. Their sources are in the same pool (`aria2_1.37.0+debian-4.dsc`,
+`c-ares_1.34.9-1.dsc`); aria2 is GPL-2.0-or-later, c-ares is MIT.

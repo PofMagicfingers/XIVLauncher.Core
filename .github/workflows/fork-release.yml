@@ -146,10 +146,21 @@ jobs:
           cp .github/fork/install.sh release/
           curl -fsSL -o aria.zip https://github.com/abcfy2/aria2-static-build/releases/download/1.37.0/aria2-aarch64-linux-musl_static.zip
           unzip -q -p aria.zip aria2c > aria/aria2c.bin
+          # Ubuntu's dynamic build, for DroidDeck runtimes without proot (see .github/fork/aria2c).
+          ports=https://ports.ubuntu.com/pool
+          for deb in universe/a/aria2/aria2_1.37.0+debian-4_arm64.deb \
+                     universe/a/aria2/libaria2-0_1.37.0+debian-4_arm64.deb \
+                     main/c/c-ares/libcares2_1.34.9-1_arm64.deb; do
+            curl -fsSL -o pkg.deb "$ports/$deb"
+            dpkg-deb -x pkg.deb ubuntu
+          done
+          mkdir -p aria/aria2-lib
+          cp ubuntu/usr/bin/aria2c aria/aria2c.dyn
+          cp -L ubuntu/usr/lib/aarch64-linux-gnu/libaria2.so.0 ubuntu/usr/lib/aarch64-linux-gnu/libcares.so.2 aria/aria2-lib/
           cp .github/fork/aria2c aria/aria2c
           cp .github/fork/aria2/build_info.md .github/fork/aria2/COPYING aria/
-          chmod +x aria/aria2c aria/aria2c.bin
-          tar -czf release/aria2c-arm64.tar.gz -C aria aria2c aria2c.bin build_info.md COPYING
+          chmod +x aria/aria2c aria/aria2c.bin aria/aria2c.dyn
+          tar -czf release/aria2c-arm64.tar.gz -C aria aria2c aria2c.bin aria2c.dyn aria2-lib build_info.md COPYING
           cp "$RUNNER_TEMP/XIVLauncher.Core-source.tar.gz" release/
 
       - uses: actions/upload-artifact@v4

@@ -1,4 +1,10 @@
 #!/bin/sh
-# Static aria2c with its own resolver (c-ares), which gets no address in DroidDeck: name resolution
-# goes through the system resolver. Until XIVLauncher passes --async-dns=false itself.
-exec "$(dirname "$(readlink -f "$0")")/aria2c.bin" --async-dns=false "$@"
+# aria2c for XIVLauncher in DroidDeck. c-ares gets no address there, so name resolution goes through
+# the system resolver. Until XIVLauncher passes --async-dns=false itself.
+# Without proot (DDNATV_ROOT set), guest paths are translated by an LD_PRELOAD library that a static
+# binary never loads: it would open the host's /tmp and /root and fail. Use Ubuntu's dynamic build there.
+here=$(dirname "$(readlink -f "$0")")
+if [ -n "${DDNATV_ROOT:-}" ] && [ -x "$here/aria2c.dyn" ]; then
+  LD_LIBRARY_PATH="$here/aria2-lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "$here/aria2c.dyn" --async-dns=false "$@"
+fi
+exec "$here/aria2c.bin" --async-dns=false "$@"
